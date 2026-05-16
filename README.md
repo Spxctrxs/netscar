@@ -1,4 +1,4 @@
-Markdown# NetScar v0.1
+NetScar v0.1
 
 **A Real-ish-Time Local Network Scanner**
 
@@ -43,7 +43,7 @@ netscar/
 ├── app.py                 # Main backend
 ├── static/
 │   └── index.html         # Frontend Dashboard
-├── requirements.txt
+└── requirements.txt
 README.md
 ```
 Technologies Used
