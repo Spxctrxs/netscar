@@ -39,12 +39,12 @@ S → Start Network Scan
 
 Project Structure
 ```
-textnetscar/
+netscar/
 ├── app.py                 # Main backend
 ├── static/
 │   └── index.html         # Frontend Dashboard
 ├── requirements.txt
-└── README.md
+README.md
 ```
 Technologies Used
 
