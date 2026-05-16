@@ -1,6 +1,6 @@
 Markdown# NetScar v0.1
 
-**A Real-Time Local Network Scanner with Cyberpunk Interface**
+**A Real-ish-Time Local Network Scanner**
 
 NetScar is a network monitoring tool that scans your local WiFi network, detects connected devices, identifies device types, and alerts you when new devices join the network.
 
