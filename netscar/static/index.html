@@ -1,0 +1,356 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NetScar // Network Scanner v0.1</title>
+<link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Orbitron:wght@400;700;900&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --green: #00ff41;
+    --green-dim: #00aa2a;
+    --green-dark: #003311;
+    --green-glow: #00ff4133;
+    --amber: #ffb800;
+    --red: #ff3333;
+    --blue: #00cfff;
+    --bg: #000000;
+    --bg2: #050f05;
+    --bg3: #0a1a0a;
+    --border: #00ff4144;
+  }
+
+  body {
+    background: var(--bg);
+    color: var(--green);
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 13px;
+    overflow-x: hidden;
+    min-height: 100vh;
+  }
+
+  .shell { max-width: 1200px; margin: 0 auto; padding: 16px; }
+
+  .header {
+    display: flex; align-items: center; justify-content: space-between;
+    border: 1px solid var(--border); border-bottom: 2px solid var(--green-dim);
+    padding: 12px 20px; margin-bottom: 16px; background: var(--bg2);
+  }
+
+  .logo {
+    font-family: 'Orbitron', sans-serif;
+    font-size: 22px; font-weight: 900; letter-spacing: 4px; color: var(--green);
+  }
+  .logo span { color: var(--amber); }
+
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(380px, 1fr));
+    gap: 12px;
+  }
+
+  .panel {
+    background: var(--bg2);
+    border: 1px solid var(--border);
+  }
+
+  .panel-header {
+    padding: 8px 16px;
+    border-bottom: 1px solid var(--border);
+    background: var(--bg3);
+    font-family: 'Orbitron', sans-serif;
+    font-size: 10px;
+    letter-spacing: 2px;
+    color: var(--green-dim);
+  }
+
+  .panel-body { padding: 16px; }
+
+  .full { grid-column: 1 / -1; }
+
+  /* Speed Test */
+  .speed-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 12px;
+    margin-bottom: 16px;
+  }
+
+  .speed-card {
+    border: 1px solid var(--border);
+    padding: 14px;
+    text-align: center;
+    background: var(--bg3);
+  }
+
+  .speed-label {
+    font-size: 10px;
+    color: var(--green-dim);
+    letter-spacing: 2px;
+  }
+
+  .speed-value {
+    font-family: 'Orbitron', sans-serif;
+    font-size: 28px;
+    font-weight: 700;
+    color: var(--green);
+  }
+  .speed-value.amber { color: var(--amber); }
+  .speed-value.blue { color: var(--blue); }
+
+  .test-btn {
+    width: 100%;
+    padding: 12px;
+    background: transparent;
+    border: 1px solid var(--green);
+    color: var(--green);
+    font-size: 13px;
+    cursor: pointer;
+    letter-spacing: 2px;
+  }
+  .test-btn:hover { background: var(--green-dark); }
+  .test-btn:disabled { opacity: 0.6; cursor: not-allowed; }
+
+  /* Device Table */
+  .device-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 12px;
+  }
+  .device-table th {
+    text-align: left;
+    padding: 8px 10px;
+    color: var(--green-dim);
+    border-bottom: 1px solid var(--border);
+  }
+  .device-table td {
+    padding: 10px;
+    border-bottom: 1px solid rgba(0,255,65,0.05);
+  }
+  .device-table tr:hover td { background: var(--bg3); }
+  .device-table tr.new-device { background: rgba(255,184,0,0.08); }
+
+  .device-status {
+    padding: 3px 10px;
+    border-radius: 3px;
+    font-size: 10px;
+  }
+  .trusted { background: rgba(0,255,65,0.1); color: var(--green); border: 1px solid var(--green-dim); }
+
+  .action-btn {
+    background: transparent;
+    border: 1px solid var(--green);
+    color: var(--green);
+    padding: 4px 10px;
+    font-size: 10px;
+    cursor: pointer;
+  }
+  .new-badge {
+    color: var(--amber);
+    font-size: 9px;
+    margin-left: 6px;
+  }
+</style>
+</head>
+<body>
+
+<div class="shell">
+
+  <!-- HEADER -->
+  <div class="header">
+    <div class="logo">NET<span>SCAR</span> <span style="font-size:13px;color:var(--green-dim);">// v0.1</span></div>
+    <div class="header-right">
+      <div><span class="status-dot"></span>SYSTEM ACTIVE</div>
+      <div class="sys-time" id="clock">--:--:--</div>
+    </div>
+  </div>
+
+  <div class="grid">
+
+    <!-- SPEED TEST -->
+    <div class="panel full">
+      <div class="panel-header">
+        <span class="label">// INTERNET SPEED TEST</span>
+      </div>
+      <div class="panel-body">
+        <div class="speed-grid">
+          <div class="speed-card">
+            <div class="speed-label">↓ DOWNLOAD</div>
+            <div class="speed-value" id="dl-val">--.-</div>
+            <div style="font-size:11px;color:var(--green-dim)">Mbps</div>
+          </div>
+          <div class="speed-card">
+            <div class="speed-label">↑ UPLOAD</div>
+            <div class="speed-value amber" id="ul-val">--.-</div>
+            <div style="font-size:11px;color:var(--green-dim)">Mbps</div>
+          </div>
+          <div class="speed-card">
+            <div class="speed-label">◎ PING</div>
+            <div class="speed-value blue" id="ping-val">---</div>
+            <div style="font-size:11px;color:var(--green-dim)">ms</div>
+          </div>
+        </div>
+        <button onclick="runSpeedTest()" class="test-btn" id="test-btn">
+          [ RUN SPEED TEST ]
+        </button>
+      </div>
+    </div>
+
+    <!-- NETWORK SCANNER -->
+    <div class="panel">
+      <div class="panel-header">
+        <span class="label">// NETWORK SCANNER CONTROL</span>
+        <button onclick="startScan()" class="action-btn">SCAN NETWORK</button>
+      </div>
+      <div class="panel-body">
+        <div id="scan-status" style="color:var(--amber); font-weight:bold;">Ready • New devices will be highlighted</div>
+      </div>
+    </div>
+
+    <!-- CONNECTED DEVICES -->
+    <div class="panel full">
+      <div class="panel-header">
+        <span class="label">// CONNECTED DEVICES</span>
+        <span id="device-count">0 DEVICES</span>
+      </div>
+      <div class="panel-body" style="padding:0">
+        <table class="device-table">
+          <thead>
+            <tr>
+              <th>IP ADDRESS</th>
+              <th>MAC ADDRESS</th>
+              <th>VENDOR</th>
+              <th>DEVICE TYPE</th>
+              <th>STATUS</th>
+              <th>ACTION</th>
+            </tr>
+          </thead>
+          <tbody id="device-tbody"></tbody>
+        </table>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<script>
+// ==================== NetScar v0.1 ====================
+
+function updateClock() {
+  document.getElementById('clock').textContent = new Date().toTimeString().slice(0, 8);
+}
+
+// ==================== SPEED TEST (Improved) ====================
+async function runSpeedTest() {
+  const btn = document.getElementById('test-btn');
+  btn.textContent = '[ TESTING... ]';
+  btn.disabled = true;
+
+  document.getElementById('dl-val').textContent = '...';
+  document.getElementById('ul-val').textContent = '...';
+  document.getElementById('ping-val').textContent = '...';
+
+  try {
+    // Ping
+    const pingStart = Date.now();
+    await fetch('/api/ping/8.8.8.8').catch(() => {});
+    const ping = Math.round(Date.now() - pingStart);
+    document.getElementById('ping-val').textContent = ping || '---';
+
+    // Download
+    const dlStart = Date.now();
+    const dlRes = await fetch('https://speed.cloudflare.com/__down?bytes=30000000');
+    const dlBlob = await dlRes.blob();
+    const dlTime = (Date.now() - dlStart) / 1000;
+    const dlSpeed = ((dlBlob.size * 8) / (1024*1024) / dlTime).toFixed(1);
+    document.getElementById('dl-val').textContent = dlSpeed;
+
+    // Upload (Realistic)
+    const ulStart = Date.now();
+    const data = new Uint8Array(2 * 1024 * 1024); // 2MB
+    await fetch('https://httpbin.org/post', {
+      method: 'POST',
+      body: data,
+      headers: { 'Content-Type': 'application/octet-stream' }
+    });
+    const ulTime = (Date.now() - ulStart) / 1000;
+    const ulSpeed = ((2048 * 8) / ulTime).toFixed(1);
+    document.getElementById('ul-val').textContent = ulSpeed;
+
+  } catch (e) {
+    console.error(e);
+  } finally {
+    btn.textContent = '[ RUN SPEED TEST ]';
+    btn.disabled = false;
+  }
+}
+
+// ==================== DEVICE MONITORING ====================
+async function loadDevices() {
+  try {
+    const res = await fetch('/api/devices');
+    const data = await res.json();
+
+    document.getElementById('device-count').textContent = `${data.devices.length} DEVICES`;
+
+    const tbody = document.getElementById('device-tbody');
+    tbody.innerHTML = data.devices.map(dev => `
+      <tr class="${dev.is_new ? 'new-device' : ''}">
+        <td><strong>${dev.ip}</strong></td>
+        <td style="color:var(--green-dim);font-size:11px">${dev.mac}</td>
+        <td style="color:var(--amber);font-size:11px">${dev.vendor || 'Unknown'}</td>
+        <td>${dev.type || 'Unknown'}</td>
+        <td>
+          <span class="device-status trusted">ONLINE</span>
+          ${dev.is_new ? '<span class="new-badge">● NEW</span>' : ''}
+        </td>
+        <td><button class="action-btn" onclick="pingDevice('${dev.ip}')">PING</button></td>
+      </tr>
+    `).join('');
+  } catch (e) {
+    document.getElementById('device-tbody').innerHTML = `
+      <tr><td colspan="6" style="text-align:center; padding:40px; color:var(--red);">
+        Cannot connect to backend. Make sure app.py is running.
+      </td></tr>`;
+  }
+}
+
+async function startScan() {
+  const status = document.getElementById('scan-status');
+  status.textContent = "SCANNING NETWORK...";
+  status.style.color = "var(--amber)";
+
+  try {
+    await fetch('/api/scan', { method: 'POST' });
+    setTimeout(loadDevices, 3500);
+    setTimeout(() => {
+      status.textContent = "SCAN COMPLETE — Monitoring for new devices";
+      status.style.color = "var(--green)";
+    }, 4000);
+  } catch (e) {
+    status.textContent = "SCAN FAILED";
+  }
+}
+
+async function pingDevice(ip) {
+  try {
+    const res = await fetch(`/api/ping/${ip}`);
+    const data = await res.json();
+    alert(data.success ? `✅ ${ip} responded` : `❌ ${ip} did not respond`);
+  } catch (e) {
+    alert("Ping request failed");
+  }
+}
+
+// Initialize
+window.onload = () => {
+  updateClock();
+  setInterval(updateClock, 1000);
+  loadDevices();
+  setInterval(loadDevices, 7000);   // Auto refresh
+};
+</script>
+</body>
+</html>
